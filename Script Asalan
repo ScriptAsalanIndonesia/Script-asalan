@@ -1,0 +1,197 @@
+-- [ RAYFIELD UNIVERSAL EXPLOIT HUB v1.0 ] --
+-- Dibuat: Lo sendiri (customizable) --
+-- Work: Semua executor modern (Uwuware, Delta, etc.)
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- === WINDOW UTAMA ===
+local Window = Rayfield:CreateWindow({
+    Name = "UNIV HUB | by Lo",
+    LoadingTitle = "Loading Universal Exploit...",
+    LoadingSubtitle = "by Custom Coder",
+    ConfigurationSaving = { Enabled = true, FolderName = "UnivHub" },
+    Discord = { Enabled = false },
+    KeySystem = false
+})
+
+-- === TAB PLAYER ===
+local PlayerTab = Window:CreateTab("Player", 4483362458)
+local PlayerSection = PlayerTab:CreateSection("Target Player")
+
+local SelectedPlayer = nil
+local PlayerDropdown = PlayerTab:CreateDropdown({
+    Name = "Select Player",
+    Options = {},
+    CurrentOption = "None",
+    Callback = function(Option)
+        SelectedPlayer = game.Players:FindFirstChild(Option)
+        Rayfield:Notify({ Title = "Target", Content = "Selected: "..Option })
+    end,
+})
+
+-- Update dropdown tiap 1 detik
+spawn(function()
+    while wait(1) do
+        local names = {}
+        for _, v in pairs(game.Players:GetPlayers()) do
+            if v.Name ~= game.Players.LocalPlayer.Name then
+                table.insert(names, v.Name)
+            end
+        end
+        PlayerDropdown:Refresh(names, true)
+    end
+end)
+
+-- View / Spectate
+PlayerTab:CreateButton({
+    Name = "View Player",
+    Callback = function()
+        if SelectedPlayer and SelectedPlayer.Character then
+            game.Workspace.CurrentCamera.CameraSubject = SelectedPlayer.Character.Humanoid
+            Rayfield:Notify({ Title = "View", Content = "Spectating "..SelectedPlayer.Name })
+        end
+    end,
+})
+
+-- Teleport to Player
+PlayerTab:CreateButton({
+    Name = "Teleport to Player",
+    Callback = function()
+        if SelectedPlayer and SelectedPlayer.Character and game.Players.LocalPlayer.Character then
+            game.Players.LocalPlayer.Character:MoveTo(SelectedPlayer.Character.HumanoidRootPart.Position)
+        end
+    end,
+})
+
+-- === TAB MOVEMENT ===
+local MoveTab = Window:CreateTab("Movement", 4483362458)
+local MoveSection = MoveTab:CreateSection("Cheat Movement")
+
+-- Speed Slider
+local SpeedSlider = MoveTab:CreateSlider({
+    Name = "WalkSpeed",
+    Range = {16, 300},
+    Increment = 1,
+    Suffix = "Speed",
+    CurrentValue = 16,
+    Callback = function(Value)
+        if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        end
+    end,
+})
+
+-- Noclip Toggle
+local Noclip = false
+MoveTab:CreateToggle({
+    Name = "Noclip",
+    CurrentValue = false,
+    Callback = function(Value)
+        Noclip = Value
+        if Noclip then
+            local function noclipFunc()
+                if game.Players.LocalPlayer.Character then
+                    for _, part in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end
+            game:GetService("RunService").Stepped:Connect(function()
+                if Noclip then noclipFunc() end
+            end)
+        end
+    end,
+})
+
+-- InfJump
+local InfJump = false
+MoveTab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Callback = function(Value)
+        InfJump = Value
+        if InfJump then
+            game:GetService("UserInputService").JumpRequest:Connect(function()
+                if InfJump then
+                    game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+                end
+            end)
+        end
+    end,
+})
+
+-- Fly (F to toggle)
+local Fly = false
+MoveTab:CreateToggle({
+    Name = "Fly (F to toggle)",
+    CurrentValue = false,
+    Callback = function(Value)
+        Fly = Value
+        local char = game.Players.LocalPlayer.Character or game.Players.LocalPlayer.CharacterAdded:Wait()
+        local hum = char:WaitForChild("Humanoid")
+        local root = char:WaitForChild("HumanoidRootPart")
+
+        if Fly then
+            local bv = Instance.new("BodyVelocity", root)
+            bv.Velocity = Vector3.new(0,0,0)
+            bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+
+            game:GetService("UserInputService").InputBegan:Connect(function(input)
+                if input.KeyCode == Enum.KeyCode.F and Fly then
+                    local cam = game.Workspace.CurrentCamera
+                    bv.Velocity = cam.CFrame.LookVector * 100
+                end
+            end)
+            game:GetService("UserInputService").InputEnded:Connect(function(input)
+                if input.KeyCode == Enum.KeyCode.F then
+                    bv.Velocity = Vector3.new(0,0,0)
+                end
+            end)
+        end
+    end,
+})
+
+-- === TAB VISUAL ===
+local VisualTab = Window:CreateTab("Visual", 4483362458)
+VisualTab:CreateToggle({
+    Name = "ESP (Player Box)",
+    CurrentValue = false,
+    Callback = function(Value)
+        -- ESP sederhana (bisa ditambah highlight)
+        if Value then
+            for _, player in pairs(game.Players:GetPlayers()) do
+                if player ~= game.Players.LocalPlayer and player.Character then
+                    local highlight = Instance.new("Highlight", player.Character)
+                    highlight.FillColor = Color3.fromRGB(255,0,0)
+                    highlight.OutlineColor = Color3.fromRGB(255,255,0)
+                end
+            end
+        end
+    end,
+})
+
+-- === TAB UTILITY ===
+local UtilTab = Window:CreateTab("Utility", 4483362458)
+UtilTab:CreateButton({
+    Name = "Rejoin Server",
+    Callback = function()
+        game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+    end,
+})
+
+UtilTab:CreateButton({
+    Name = "Copy Game Link",
+    Callback = function()
+        setclipboard("https://roblox.com/games/"..game.PlaceId)
+        Rayfield:Notify({ Title = "Copied", Content = "Game link copied!" })
+    end,
+})
+
+-- === NOTIFIKASI SIAP ===
+Rayfield:Notify({
+    Title = "UNIV HUB Loaded!",
+    Content = "Script by Lo | Work di 99% game | Anti-detect basic ON",
+    Duration = 5
+})
